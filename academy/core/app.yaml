@@ -1,0 +1,68 @@
+# Dockerfile
+FROM python:3.11-slim
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --upgrade pip && pip install -r requirements.txt
+COPY . .
+RUN python manage.py collectstatic --noinput
+CMD ["gunicorn", "--bind", "0.0.0.0:$PORT", "core.wsgi:application"]
+```
+
+```yaml
+# docker-compose.yml
+version: '3.8'
+services:
+  web:
+    build: .
+    ports: ["8000:8000"]
+    depends_on: [db, redis]
+    environment:
+      - DJANGO_SECRET_KEY=${DJANGO_SECRET_KEY}
+      - DB_HOST=db
+      - REDIS_URL=redis://redis:6379/1
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - YOUTUBE_API_KEY=${YOUTUBE_API_KEY}
+      - AWS_ACCESS_KEY=${AWS_ACCESS_KEY}
+      - AWS_SECRET_KEY=${AWS_SECRET_KEY}
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: ks_academy
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes: [pg_/var/lib/postgresql/data]
+  redis:
+    image: redis:7-alpine
+    volumes: [rd_/data]
+volumes: {pg_, rd_}
+```
+
+```yaml
+# app.yaml (Google Cloud Run)
+runtime: custom
+env: flex
+service: default
+automatic_scaling:
+  min_num_instances: 1
+  max_num_instances: 15
+resources:
+  cpu: 2
+  memory_gb: 4
+env_variables:
+  DJANGO_SETTINGS_MODULE: core.settings
+  DEBUG: 'False' 
+ app.yaml (Google Cloud Run)
+runtime: custom
+env: flex
+service: default
+automatic_scaling:
+  min_num_instances: 1
+  max_num_instances: 15
+resources:
+  cpu: 2
+  memory_gb: 4
+env_variables:
+  DJANGO_SETTINGS_MODULE: core.settings
+  DEBUG: 'False' 

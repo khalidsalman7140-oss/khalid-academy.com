@@ -1,0 +1,288 @@
+```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" x-data="platform()">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أكاديمية العلم والمعرفة | K.S Academy</title>
+    <meta name="description" content="منصة تعليمية تقنية شاملة بإشراف خالد سلمان. تعلم AI, الأمن السيبراني, البرمجة.">
+    <meta property="og:title" content="أكاديمية العلم والمعرفة">
+    <meta property="og:image" content="https://ks-academy.com/static/og.jpg">
+    <link rel="canonical" href="https://ks-academy.com">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"EducationalOrganization","name":"أكاديمية العلم والمعرفة","url":"https://ks-academy.com","founder":{"@type":"Person","name":"خالد أحمد مسعد مصلح سلمان"}}</script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/pyodide/v0.23.4/full/pyodide.js"></script>
+    <script src="https://www.googletagmanager.com/gtag/js?id=G-KSACADEMY"></script>
+    <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-KSACADEMY');</script>
+    <style>
+        :root { --neon-p: #6c5ce7; --neon-s: #00cec9; --bg: #0a0a12; --card: #12121e; }
+        body { background: var(--bg); color: #e0e0e0; font-family: 'Cairo', sans-serif; }
+        .neon-glow { box-shadow: 0 0 15px rgba(108,92,231,0.4); }
+        .glass { background: rgba(18,18,30,0.85); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.08); }
+        [dir="ltr"] .rtl-only { display: none; } [dir="rtl"] .ltr-only { display: none; }
+    </style>
+</head>
+<body class="antialiased">
+    <!-- Header -->
+    <header class="fixed w-full z-50 glass border-b border-gray-800">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <span class="text-2xl font-black bg-gradient-to-r from-purple-400 to-cyan-400 bg-clip-text text-transparent">K.S Academy</span>
+            </div>
+            <div class="hidden md:flex gap-6 text-sm font-medium">
+                <a href="#courses" class="hover:text-cyan-400 transition rtl-only">الدورات</a>
+                <a href="#leaderboard" class="hover:text-cyan-400 transition rtl-only">لوحة الشرف</a>
+                <a href="#jobs" class="hover:text-cyan-400 transition rtl-only">سوق التوظيف</a>
+                <a href="#compiler" class="hover:text-cyan-400 transition rtl-only">مختبر الكود</a>
+            </div>
+            <div class="flex items-center gap-4">
+                <button @click="toggleLang()" class="px-3 py-1 rounded bg-gray-800 text-xs hover:bg-purple-600 transition">
+                    <span x-text="lang==='ar'?'EN':'عربي'"></span>
+                </button>
+                <label class="flex items-center gap-2 text-xs cursor-pointer">
+                    <input type="checkbox" x-model="dataSaver" class="accent-cyan-400">
+                    <span class="rtl-only">توفير البيانات</span><span class="ltr-only">Data Saver</span>
+                </label>
+                <div class="bg-yellow-500/20 text-yellow-300 px-3 py-1 rounded-full text-xs font-bold">🪙 <span x-text="coins"></span> KS-Coin</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Layout -->
+    <main class="pt-20 pb-10 container mx-auto px-4 grid grid-cols-1 lg:grid-cols-4 gap-6">
+        <!-- Sidebar -->
+        <aside class="lg:col-span-1 space-y-4">
+            <div class="glass p-4 rounded-xl neon-glow">
+                <h3 class="font-bold mb-4 text-cyan-400 rtl-only">📚 مسارات التعلم</h3>
+                <h3 class="font-bold mb-4 text-cyan-400 ltr-only">📚 Learning Paths</h3>
+                <ul class="space-y-2 text-sm">
+                    <li class="p-2 rounded hover:bg-purple-500/20 cursor-pointer transition">🤖 <span class="rtl-only">الذكاء الاصطناعي</span><span class="ltr-only">AI</span></li>
+                    <li class="p-2 rounded hover:bg-purple-500/20 cursor-pointer transition">🛡️ <span class="rtl-only">الأمن السيبراني</span><span class="ltr-only">Cybersecurity</span></li>
+                    <li class="p-2 rounded hover:bg-purple-500/20 cursor-pointer transition">🎨 <span class="rtl-only">الجرافيكس والديكور</span><span class="ltr-only">Graphics</span></li>
+                    <li class="p-2 rounded hover:bg-purple-500/20 cursor-pointer transition">💻 <span class="rtl-only">تقنية المعلومات</span><span class="ltr-only">IT</span></li>
+                </ul>
+            </div>
+            <div class="glass p-4 rounded-xl" id="leaderboard">
+                <h3 class="font-bold mb-3 text-yellow-400">🏆 <span class="rtl-only">لوحة الشرف</span><span class="ltr-only">Leaderboard</span></h3>
+                <ul class="space-y-2 text-xs">
+                    <template x-for="(s, i) in topStudents" :key="i">
+                        <li class="flex justify-between items-center p-2 bg-gray-800/50 rounded">
+                            <span>#<span x-text="i+1"></span> <span x-text="s.name"></span></span>
+                            <span class="text-cyan-300"><span x-text="s.xp"></span> XP</span>
+                        </li>
+                    </template>
+                </ul>
+            </div>
+            <button @click="chatOpen = !chatOpen" class="w-full py-3 bg-gradient-to-r from-purple-600 to-cyan-600 rounded-xl font-bold hover:scale-105 transition">
+                🤖 <span class="rtl-only">مرشد خالد الذكي</span><span class="ltr-only">Khalid's AI Guide</span>
+            </button>
+        </aside>
+
+        <!-- Content -->
+        <section class="lg:col-span-3 space-y-6">
+            <!-- Viral Hook: Free AI Tool -->
+            <div class="glass p-6 rounded-2xl border border-cyan-500/30">
+                <h2 class="text-xl font-bold mb-2 text-cyan-300 neon-text rtl-only">🛠️ مساعد خالد الذكي للمشاريع (مجاني)</h2>
+                <h2 class="text-xl font-bold mb-2 text-cyan-300 neon-text ltr-only">🛠️ Free AI Project Assistant</h2>
+                <div class="flex gap-2">
+                    <input type="text" x-model="projectIdea" placeholder="مثال: تطبيق لإدارة المزارع بالذكاء الاصطناعي..." class="flex-1 bg-gray-900 border border-gray-700 rounded-lg px-4 py-2 text-sm focus:border-cyan-500 outline-none">
+                    <button @click="analyzeProject()" class="bg-cyan-600 hover:bg-cyan-500 px-6 py-2 rounded-lg font-bold text-sm transition rtl-only">تحليل</button>
+                    <button @click="analyzeProject()" class="bg-cyan-600 hover:bg-cyan-500 px-6 py-2 rounded-lg font-bold text-sm transition ltr-only">Analyze</button>
+                </div>
+                <div x-show="aiResult" class="mt-4 p-4 bg-gray-900/50 rounded-lg text-sm leading-relaxed whitespace-pre-wrap" x-text="aiResult"></div>
+            </div>
+
+            <!-- Lesson Player -->
+            <div class="glass p-0 rounded-2xl overflow-hidden">
+                <div class="aspect-video bg-black relative">
+                    <iframe id="yt-player" class="w-full h-full" :src="videoUrl" frameborder="0" allowfullscreen></iframe>
+                    <div x-show="dataSaver" class="absolute inset-0 bg-black/80 flex items-center justify-center flex-col gap-4">
+                        <span class="text-yellow-300 font-bold rtl-only">🎧 وضع توفير البيانات مفعل</span>
+                        <span class="text-yellow-300 font-bold ltr-only">🎧 Data Saver Active</span>
+                        <button class="bg-gray-700 px-4 py-2 rounded text-sm rtl-only">تحميل الصوت فقط (Podcast)</button>
+                        <button class="bg-gray-700 px-4 py-2 rounded text-sm ltr-only">Download Audio Only</button>
+                    </div>
+                </div>
+                <div class="p-4 flex justify-between items-center bg-gray-900">
+                    <div>
+                        <h3 class="font-bold" x-text="lessonTitle">مقدمة في بايثون للذكاء الاصطناعي</h3>
+                        <p class="text-xs text-gray-500"><span class="rtl-only">⏱️ الوقت:</span><span class="ltr-only">⏱️ Time:</span> <span x-text="sessionTime"></span> | <span class="rtl-only">📡 الاستهلاك:</span><span class="ltr-only">📡 Data:</span> <span x-text="dataUsed"></span> MB</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button @click="compilerOpen = !compilerOpen" class="bg-purple-600/20 text-purple-300 px-3 py-1 rounded text-xs border border-purple-500/30 hover:bg-purple-600/40 rtl-only">💻 جرب الكود</button>
+                        <button @click="compilerOpen = !compilerOpen" class="bg-purple-600/20 text-purple-300 px-3 py-1 rounded text-xs border border-purple-500/30 hover:bg-purple-600/40 ltr-only">💻 Run Code</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabs: Text, Tips, Quiz -->
+            <div class="glass p-4 rounded-xl">
+                <div class="flex gap-2 border-b border-gray-700 pb-2 mb-4">
+                    <button @click="activeTab='text'" :class="activeTab==='text'?'text-cyan-400 border-b-2 border-cyan-400':'text-gray-400'" class="px-3 py-1 text-sm">📝 <span class="rtl-only">النصوص</span><span class="ltr-only">Text</span></button>
+                    <button @click="activeTab='tips'" :class="activeTab==='tips'?'text-cyan-400 border-b-2 border-cyan-400':'text-gray-400'" class="px-3 py-1 text-sm">💡 <span class="rtl-only">النصائح</span><span class="ltr-only">Tips</span></button>
+                    <button @click="activeTab='quiz'" :class="activeTab==='quiz'?'text-cyan-400 border-b-2 border-cyan-400':'text-gray-400'" class="px-3 py-1 text-sm">📊 <span class="rtl-only">الاختبارات</span><span class="ltr-only">Quiz</span></button>
+                </div>
+                <div x-show="activeTab==='text'" class="text-sm leading-relaxed text-gray-300" x-text="lessonContent"></div>
+                <div x-show="activeTab==='tips'" class="space-y-2">
+                    <template x-for="tip in lessonTips" :key="tip">
+                        <div class="bg-gray-800/50 p-3 rounded border-r-2 border-yellow-500 rtl-only" x-text="'✅ '+tip"></div>
+                        <div class="bg-gray-800/50 p-3 rounded border-l-2 border-yellow-500 ltr-only" x-text="'✅ '+tip"></div>
+                    </template>
+                </div>
+                <div x-show="activeTab==='quiz'" class="space-y-4">
+                    <template x-for="(q, i) in lessonQuiz" :key="i">
+                        <div class="bg-gray-800/50 p-4 rounded">
+                            <p class="font-bold mb-2" x-text="(i+1)+'. '+q.q"></p>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                                <template x-for="(opt, j) in q.options" :key="j">
+                                    <button @click="checkAnswer(i, j, q.correct, this)" class="p-2 text-left bg-gray-900 rounded hover:bg-gray-700 text-sm" x-text="opt"></button>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+
+            <!-- Cloud Compiler -->
+            <div x-show="compilerOpen" class="glass p-4 rounded-xl">
+                <h4 class="font-bold mb-2 text-purple-400">⚡ <span class="rtl-only">مختبر الكود المدمج (Python)</span><span class="ltr-only">Cloud Python Lab</span></h4>
+                <textarea x-model="code" class="w-full h-32 bg-gray-900 text-green-400 font-mono text-sm p-3 rounded border border-gray-700 focus:border-purple-500 outline-none" spellcheck="false">print("مرحباً بك في مختبر خالد سلمان!")
+import numpy as np
+arr = np.array([1, 2, 3, 4, 5])
+print("المتوسط:", arr.mean())</textarea>
+                <div class="flex gap-2 mt-2">
+                    <button @click="runCode()" class="bg-green-600 hover:bg-green-500 px-4 py-2 rounded text-xs font-bold rtl-only">▶ تشغيل</button>
+                    <button @click="runCode()" class="bg-green-600 hover:bg-green-500 px-4 py-2 rounded text-xs font-bold ltr-only">▶ Run</button>
+                    <pre x-text="codeOutput" class="flex-1 bg-black p-3 rounded text-xs text-gray-300 overflow-auto h-24"></pre>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- AI Chat Widget -->
+    <div x-show="chatOpen" x-transition class="fixed bottom-4 right-4 w-80 md:w-96 bg-gray-900 border border-purple-500/50 rounded-2xl shadow-2xl z-50 flex flex-col h-[500px]">
+        <div class="p-4 bg-gradient-to-r from-purple-900 to-cyan-900 rounded-t-2xl flex justify-between items-center">
+            <span class="font-bold text-sm">🤖 <span class="rtl-only">مرشد الأكاديمية</span><span class="ltr-only">Academy Guide</span></span>
+            <button @click="chatOpen=false" class="text-gray-400 hover:text-white">✕</button>
+        </div>
+        <div class="flex-1 overflow-y-auto p-4 space-y-3 text-sm" id="chat-box">
+            <div class="bg-gray-800 p-3 rounded-lg rounded-tr-none max-w-[85%] rtl-only">مرحباً! أنا المرشد الذكي لأكاديمية خالد سلمان. كيف يمكنني مساعدتك اليوم؟</div>
+            <div class="bg-gray-800 p-3 rounded-lg rounded-tl-none max-w-[85%] ltr-only">Hello! I'm Khalid Salman Academy's AI guide. How can I help?</div>
+        </div>
+        <div class="p-3 border-t border-gray-800 flex gap-2">
+            <input type="text" x-model="chatMsg" @keydown.enter="sendChat()" placeholder="اكتب سؤالك..." class="flex-1 bg-gray-800 rounded-lg px-3 py-2 text-xs outline-none focus:ring-1 focus:ring-cyan-500">
+            <button @click="sendChat()" class="bg-cyan-600 px-3 py-2 rounded-lg text-xs hover:bg-cyan-500 rtl-only">إرسال</button>
+            <button @click="sendChat()" class="bg-cyan-600 px-3 py-2 rounded-lg text-xs hover:bg-cyan-500 ltr-only">Send</button>
+        </div>
+    </div>
+
+    <script>
+        function platform() {
+            return {
+                lang: 'ar',
+                dataSaver: false,
+                chatOpen: false,
+                compilerOpen: false,
+                activeTab: 'text',
+                coins: 150,
+                sessionTime: '00:00',
+                dataUsed: '0.00',
+                videoUrl: 'https://www.youtube.com/embed/rfscVS0vtbw',
+                lessonTitle: 'مقدمة في بايثون للذكاء الاصطناعي',
+                lessonContent: 'هذا الدرس يغطي أساسيات بايثون، المتغيرات، الدوال، والمكتبات الأساسية مثل NumPy و Pandas اللازمة للذكاء الاصطناعي.',
+                lessonTips: ['ابدأ بالتطبيق العملي فوراً', 'لا تنتقل للدرس التالي قبل الفهم', 'استخدم LeetCode للتدريب'],
+                lessonQuiz: [
+                    { q: 'ما وظيفة NumPy؟', options: ['تصميم واجهات', 'معالجة المصفوفات', 'إدارة قواعد البيانات'], correct: 1 },
+                    { q: 'ماذا يعني OOP؟', options: ['Object Oriented Programming', 'Open Operating Protocol'], correct: 0 }
+                ],
+                projectIdea: '',
+                aiResult: '',
+                chatMsg: '',
+                code: 'print("Hello KS Academy!")',
+                codeOutput: '',
+                topStudents: [
+                    {name: 'أحمد', xp: 1250}, {name: 'سارة', xp: 1180}, {name: 'محمد', xp: 1050}
+                ],
+                pyodide: null,
+                sessionStart: Date.now(),
+
+                init() {
+                    setInterval(() => {
+                        const elapsed = Math.floor((Date.now() - this.sessionStart) / 1000);
+                        const m = Math.floor(elapsed / 60).toString().padStart(2, '0');
+                        const s = (elapsed % 60).toString().padStart(2, '0');
+                        this.sessionTime = `${m}:${s}`;
+                        if(navigator.connection) this.dataUsed = (navigator.connection.downlink * (elapsed/1000) * 0.001).toFixed(2);
+                    }, 1000);
+                },
+
+                toggleLang() {
+                    this.lang = this.lang === 'ar' ? 'en' : 'ar';
+                    document.documentElement.dir = this.lang === 'ar' ? 'rtl' : 'ltr';
+                    document.documentElement.lang = this.lang;
+                },
+
+                async analyzeProject() {
+                    if(!this.projectIdea) return;
+                    this.aiResult = '⏳ جاري التحليل...';
+                    try {
+                        const res = await fetch('/api/ai/project-analyzer/', {
+                            method: 'POST',
+                            headers: {'Content-Type': 'application/json', 'X-CSRFToken': this.getCookie('csrftoken')},
+                            body: JSON.stringify({idea: this.projectIdea})
+                        });
+                        const data = await res.json();
+                        this.aiResult = data.analysis;
+                    } catch(e) { this.aiResult = '⚠️ خطأ في الاتصال'; }
+                },
+
+                async sendChat() {
+                    if(!this.chatMsg.trim()) return;
+                    const box = document.getElementById('chat-box');
+                    box.innerHTML += `<div class="bg-purple-600/20 p-3 rounded-lg rounded-tl-none ml-auto max-w-[85%] border border-purple-500/30">${this.chatMsg}</div>`;
+                    const msg = this.chatMsg; this.chatMsg = '';
+                    try {
+                        const res = await fetch('/api/ai/chat/', {
+                            method: 'POST',
+                            headers: {'Content-Type': 'application/json', 'X-CSRFToken': this.getCookie('csrftoken')},
+                            body: JSON.stringify({message: msg, mode: 'guide'})
+                        });
+                        const data = await res.json();
+                        box.innerHTML += `<div class="bg-gray-800 p-3 rounded-lg rounded-tr-none max-w-[85%]">${data.response}</div>`;
+                        box.scrollTop = box.scrollHeight;
+                    } catch(e) { box.innerHTML += `<div class="text-red-400">⚠️ خطأ</div>`; }
+                },
+
+                async runCode() {
+                    this.codeOutput = '⏳ جاري التحميل...';
+                    if(!this.pyodide) this.pyodide = await loadPyodide();
+                    this.pyodide.setStdout({batched: (msg) => this.codeOutput += msg + '\n'});
+                    try { await this.pyodide.runPythonAsync(this.code); }
+                    catch(e) { this.codeOutput += `\n❌ ${e.message}`; }
+                },
+
+                checkAnswer(qi, selected, correct, el) {
+                    const parent = el.parentElement;
+                    parent.querySelectorAll('button').forEach(b => b.disabled = true);
+                    if(selected === correct) {
+                        el.classList.add('bg-green-900/50', 'border', 'border-green-500');
+                        this.coins += 10;
+                    } else {
+                        el.classList.add('bg-red-900/50', 'border', 'border-red-500');
+                        parent.children[correct].classList.add('bg-green-900/50', 'border', 'border-green-500');
+                    }
+                },
+
+                getCookie(name) {
+                    let v = null;
+                    if(document.cookie) document.cookie.split(';').forEach(c => {
+                        if(c.trim().startsWith(name+'=')) v = decodeURIComponent(c.split('=')[1]);
+                    });
+                    return v;
+                }
+            }
+        }
+    </script>
+</body>
+</html> 
